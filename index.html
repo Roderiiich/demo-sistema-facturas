@@ -120,7 +120,9 @@
             data-view="buscador"
             class="nav-pill px-4 py-2.5 rounded-lg text-sm font-bold transition flex items-center gap-1.5"
           >
-            <span>🔍</span> Proveedores
+            <svg class="w-5 h-5 text-tome-blue mr-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg> Proveedores
           </button>
         </nav>
       </div>
@@ -145,7 +147,9 @@
           id="global-search-form"
           class="w-full md:w-[460px] bg-white rounded-full p-1.5 pl-4 flex items-center shadow-lg"
         >
-          <span class="text-slate-500 mr-2 text-base">🔍</span>
+          <svg class="w-5 h-5 text-tome-blue mr-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
           <input
             type="text"
             id="global-search-input"
@@ -601,7 +605,7 @@
                   type="text"
                   id="ing-filter-search"
                   oninput="renderIngresos()"
-                  placeholder="🔍 Buscar ID, RUT, Proveedor, Factura..."
+                  placeholder=" Buscar ID, RUT, Proveedor, Factura..."
                   class="text-xs text-slate-900 placeholder-slate-500 border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-tome-blue"
                 />
                 <select
@@ -708,7 +712,7 @@
                 type="text"
                 id="adq-filter-search"
                 oninput="renderAdquisiciones()"
-                placeholder="🔍 Buscar ID, Proveedor, Factura o N° O/C..."
+                placeholder=" Buscar ID, Proveedor, Factura o N° O/C..."
                 class="text-sm text-slate-900 placeholder-slate-500 border border-slate-300 rounded-lg px-3.5 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-tome-blue"
               />
               <select
@@ -809,7 +813,7 @@
                 type="text"
                 id="fin-filter-search"
                 oninput="renderFinanzas()"
-                placeholder="🔍 Buscar ID, Proveedor, Factura, Decreto..."
+                placeholder=" Buscar ID, Proveedor, Factura, Decreto..."
                 class="text-sm text-slate-900 placeholder-slate-500 border border-slate-300 rounded-lg px-3.5 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-tome-blue"
               />
               <select
