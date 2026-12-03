@@ -1,0 +1,104 @@
+/* ==========================================================================
+   ESTILOS PERSONALIZADOS — PORTAL GESTIÓN DE FACTURAS MUNI TOMÉ
+   Complemento a Tailwind CSS (Paleta Institucional Tomé)
+   ========================================================================== */
+
+:root {
+    --tome-navy: #07226B;
+    --tome-blue: #0A2E8A;
+    --tome-electric: #0022E5;
+    --tome-orange: #F39200;
+    --tome-bg: #F4F7FB;
+}
+
+/* Líneas curvas decorativas en cabecera (inspiradas en web oficial Tomé) */
+.portal-arc-1 {
+    position: absolute;
+    top: -90px;
+    right: 12%;
+    width: 340px;
+    height: 340px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(243, 146, 0, 0.25);
+    pointer-events: none;
+}
+
+.portal-arc-2 {
+    position: absolute;
+    bottom: -140px;
+    left: 28%;
+    width: 420px;
+    height: 420px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+}
+
+/* Indicador vertical naranja a la izquierda de títulos de sección */
+.section-heading {
+    position: relative;
+    padding-left: 0.75rem;
+}
+
+.section-heading::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.12rem;
+    bottom: 0.12rem;
+    width: 4px;
+    background-color: var(--tome-orange);
+    border-radius: 2px;
+}
+
+/* Botones de navegación tipo píldora en cabecera */
+.nav-pill {
+    color: #E2E8F0;
+    background-color: transparent;
+}
+
+.nav-pill:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+}
+
+.nav-pill.active {
+    background-color: #FFFFFF;
+    color: var(--tome-navy);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* Animación suave al cambiar de vista */
+.app-view {
+    animation: fadeInView 0.2s ease-out;
+}
+
+@keyframes fadeInView {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Scrollbar limpio para tablas anchas */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: #E2E8F0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #94A3B8;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--tome-blue);
+}

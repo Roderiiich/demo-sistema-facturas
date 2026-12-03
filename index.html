@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Facturas y Boletas — I. Municipalidad de Tomé</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tome: {
+                            navy: '#07226B',
+                            blue: '#0A2E8A',
+                            electric: '#0022E5',
+                            orange: '#F39200',
+                            orangeHover: '#D98200',
+                            bg: '#F4F7FB',
+                            soft: '#EBF3FE'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --tome-navy: #07226B;
+            --tome-blue: #0A2E8A;
+            --tome-electric: #0022E5;
+            --tome-orange: #F39200;
+            --tome-bg: #F4F7FB;
+        }
+        .portal-arc-1 {
+            position: absolute;
+            top: -90px;
+            right: 12%;
+            width: 340px;
+            height: 340px;
+            border-radius: 9999px;
+            border: 1.5px solid rgba(243, 146, 0, 0.25);
+            pointer-events: none;
+        }
+        .portal-arc-2 {
+            position: absolute;
+            bottom: -140px;
+            left: 28%;
+            width: 420px;
+            height: 420px;
+            border-radius: 9999px;
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            pointer-events: none;
+        }
+        .section-heading {
+            position: relative;
+            padding-left: 0.85rem;
+        }
+        .section-heading::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.12rem;
+            bottom: 0.12rem;
+            width: 4px;
+            background-color: var(--tome-orange);
+            border-radius: 2px;
+        }
+        .nav-pill {
+            color: #F1F5F9;
+            background-color: rgba(255, 255, 255, 0.12);
+            cursor: pointer;
+        }
+        .nav-pill:hover {
+            background-color: rgba(255, 255, 255, 0.24);
+            color: #FFFFFF;
+        }
+        .nav-pill.active {
+            background-color: #FFFFFF !important;
+            color: var(--tome-navy) !important;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+        .app-view {
+            animation: fadeInView 0.2s ease-out;
+        }
+        @keyframes fadeInView {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-tome-bg text-slate-900 antialiased min-h-screen flex flex-col text-base">
+
+    <!-- BARRA SUPERIOR DE UTILIDAD INSTITUCIONAL -->
+    <div class="bg-tome-navy text-white text-sm border-b border-blue-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-11 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <span class="font-semibold tracking-wide text-blue-100">DIRECCIÓN DE ADMINISTRACIÓN Y FINANZAS (DAF)</span>
+                <span class="hidden md:inline text-blue-400">|</span>
+                <span class="hidden md:inline text-blue-100">Ley N° 21.131 — Control Pago a 30 Días</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <span class="text-blue-100 hidden sm:inline font-medium">Acceso rápido:</span>
+                <select id="role-selector" onchange="switchView(this.value)" class="bg-tome-blue text-white text-sm font-semibold px-3 py-1 rounded border border-blue-600 focus:outline-none focus:border-tome-orange cursor-pointer">
+                    <option value="dashboard">Inicio / Resumen</option>
+                    <option value="ingresos">Oficina de Ingresos</option>
+                    <option value="adquisiciones">Adquisiciones</option>
+                    <option value="finanzas">Finanzas y Pagos</option>
+                    <option value="buscador">Proveedores</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- CABECERA PRINCIPAL ESTILO PORTAL MUNICIPAL DE TOMÉ -->
+    <header class="bg-tome-blue text-white shadow-md border-b-4 border-tome-orange relative overflow-hidden">
+        <div class="portal-arc-1"></div>
+        <div class="portal-arc-2"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <!-- Logo Institucional -->
+            <div onclick="switchView('dashboard')" class="flex items-center space-x-4 cursor-pointer">
+                <div class="bg-white px-4 py-2.5 rounded-lg shadow-sm flex items-center space-x-3 shrink-0">
+                    <img src="logo variante.png" alt="Logo Ilustre Municipalidad de Tomé" class="h-12 w-auto object-contain">
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Control y Trazabilidad de Facturas</h1>
+                    <p class="text-sm text-blue-100 font-medium">Sistema Interno — Dirección de Administración y Finanzas</p>
+                </div>
+            </div>
+
+            <!-- Navegación en Píldoras (Sin numeración) -->
+            <nav class="flex flex-wrap items-center gap-2" id="main-nav">
+                <button type="button" onclick="switchView('dashboard')" data-view="dashboard" class="nav-pill active px-4 py-2.5 rounded-lg text-sm font-bold transition">
+                    Inicio / Resumen
+                </button>
+                <button type="button" onclick="switchView('ingresos')" data-view="ingresos" class="nav-pill px-4 py-2.5 rounded-lg text-sm font-bold transition">
+                    Oficina de Ingresos
+                </button>
+                <button type="button" onclick="switchView('adquisiciones')" data-view="adquisiciones" class="nav-pill px-4 py-2.5 rounded-lg text-sm font-bold transition">
+                    Adquisiciones
+                </button>
+                <button type="button" onclick="switchView('finanzas')" data-view="finanzas" class="nav-pill px-4 py-2.5 rounded-lg text-sm font-bold transition">
+                    Finanzas y Pagos
+                </button>
+                <button type="button" onclick="switchView('buscador')" data-view="buscador" class="nav-pill px-4 py-2.5 rounded-lg text-sm font-bold transition flex items-center gap-1.5">
+                    <span>🔍</span> Proveedores
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- FRANJA HERO COMPACTA CON BUSCADOR RÁPIDO -->
+    <section class="bg-gradient-to-r from-tome-navy via-tome-blue to-blue-800 text-white py-6 shadow-inner">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h2 id="view-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Panel General de Control de Facturas</h2>
+            </div>
+
+            <form id="global-search-form" class="w-full md:w-[460px] bg-white rounded-full p-1.5 pl-4 flex items-center shadow-lg">
+                <span class="text-slate-500 mr-2 text-base">🔍</span>
+                <input type="text" id="global-search-input" placeholder="Buscar RUT, Proveedor, N° Factura o ID..." class="w-full text-sm sm:text-base text-slate-900 placeholder-slate-500 focus:outline-none">
+                <button type="submit" class="bg-tome-orange hover:bg-tome-orangeHover text-white text-sm font-bold px-6 py-2 rounded-full transition shrink-0">
+                    Buscar
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- CONTENEDOR PRINCIPAL DE VISTAS -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+
+        <!-- =================================================================
+             VISTA: DASHBOARD / RESUMEN GENERAL
+             ================================================================= -->
+        <section id="view-dashboard" class="app-view space-y-6">
+            <!-- Tarjetas KPI -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm border-l-4 border-l-tome-blue">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold uppercase text-slate-700">Total en Trámite</span>
+                        <span class="p-2 bg-tome-soft text-tome-blue rounded-lg text-base font-bold">📄</span>
+                    </div>
+                    <p id="kpi-total" class="text-4xl font-extrabold text-tome-navy mt-2">0</p>
+                    <p class="text-sm text-slate-600 mt-1 font-medium">Documentos activos en flujo DAF</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm border-l-4 border-l-emerald-600">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold uppercase text-slate-700">En Plazo (0–15 días)</span>
+                        <span class="p-2 bg-emerald-50 text-emerald-700 rounded-lg text-base font-bold">🟢</span>
+                    </div>
+                    <p id="kpi-verde" class="text-4xl font-extrabold text-emerald-700 mt-2">0</p>
+                    <p class="text-sm text-slate-600 mt-1 font-medium">Gestión normal dentro de regla</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm border-l-4 border-l-tome-orange">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold uppercase text-slate-700">Por Vencer (16–22 días)</span>
+                        <span class="p-2 bg-amber-50 text-amber-700 rounded-lg text-base font-bold">🟡</span>
+                    </div>
+                    <p id="kpi-amarillo" class="text-4xl font-extrabold text-amber-700 mt-2">0</p>
+                    <p class="text-sm text-slate-600 mt-1 font-medium">Requiere agilizar firma / O/C</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm border-l-4 border-l-red-600">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold uppercase text-slate-700">Críticas / Devueltas (+23d)</span>
+                        <span class="p-2 bg-red-50 text-red-700 rounded-lg text-base font-bold">🔴</span>
+                    </div>
+                    <p id="kpi-rojo" class="text-4xl font-extrabold text-red-700 mt-2">0</p>
+                    <p class="text-sm text-slate-600 mt-1 font-medium">Prioridad máxima Ley 30 Días</p>
+                </div>
+            </div>
+
+            <!-- Tabla General Consolidada con Filtros -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <h3 class="section-heading text-lg font-bold text-tome-navy">Nómina Consolidada de Facturas y Boletas</h3>
+                        <button type="button" onclick="resetFiltrosDashboard()" class="text-sm font-bold text-tome-blue hover:underline self-start sm:self-auto">
+                            Limpiar filtros
+                        </button>
+                    </div>
+                    <!-- Barra de Filtros Dashboard (Sin numeración) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" id="dash-search" oninput="renderConsolidada()" placeholder="🔍 Filtrar por ID, RUT, Proveedor o Factura..." class="text-sm text-slate-900 placeholder-slate-500 border border-slate-300 rounded-lg px-3.5 py-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-tome-blue">
+                        <select id="filter-estado" onchange="renderConsolidada()" class="text-sm text-slate-900 font-medium border border-slate-300 rounded-lg px-3.5 py-2.5 bg-white focus:outline-none focus:border-tome-blue">
+                            <option value="TODOS">Etapa: Todos los estados</option>
+                            <option value="EN_INGRESOS">En Oficina de Ingresos</option>
+                            <option value="EN_ADQUISICIONES">En Adquisiciones</option>
+                            <option value="EN_FIRMA_EXTERNA">En Firma Unidad Externa</option>
+                            <option value="EN_PAGO_FINANZAS">Listo en Finanzas (Pago)</option>
+                            <option value="DEVUELTO">Devuelto para Corrección</option>
+                            <option value="PAGADO">Pagado</option>
+                        </select>
+                        <select id="filter-semaforo" onchange="renderConsolidada()" class="text-sm text-slate-900 font-medium border border-slate-300 rounded-lg px-3.5 py-2.5 bg-white focus:outline-none focus:border-tome-blue">
+                            <option value="TODOS">Semáforo 30 días: Todos</option>
+                            <option value="VERDE">🟢En Plazo (0–15 días)</option>
+                            <option value="AMARILLO">🟡 Por Vencer (16–22 días)</option>
+                            <option value="ROJO">🔴 Críticas / Devueltas (+23d)</option>
+                            <option value="PAGADO">🛑 Detenido (Pagado)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-extrabold uppercase text-slate-700 border-b border-slate-300">
+                                <th class="py-3.5 px-4">ID / Providencia</th>
+                                <th class="py-3.5 px-4">Proveedor / RUT</th>
+                                <th class="py-3.5 px-4">N° Documento</th>
+                                <th class="py-3.5 px-4 text-right">Valor ($)</th>
+                                <th class="py-3.5 px-4">Etapa Actual</th>
+                                <th class="py-3.5 px-4 text-center">Semáforo 30d</th>
+                                <th class="py-3.5 px-4 text-right">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-consolidada-body" class="divide-y divide-slate-200 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VISTA: OFICINA DE INGRESOS
+             ================================================================= -->
+        <section id="view-ingresos" class="app-view hidden space-y-6">
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <span class="text-2xl">📥</span>
+                    <div>
+                        <h4 class="text-base font-bold text-tome-navy">Oficina de Ingresos — Registro, Digitación y Traspaso</h4>
+                        <p class="text-sm text-slate-700 mt-0.5">Registra la factura con su <strong>ID / Providencia</strong>, completa sus datos tributarios y realiza el egreso directo hacia <strong>Adquisiciones</strong>.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="derivarLoteAdq()" class="bg-tome-orange hover:bg-tome-orangeHover text-white text-sm font-bold px-5 py-2.5 rounded-lg shadow transition shrink-0">
+                    Traspasar Pendientes a Adquisiciones →
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Formulario Unificado de Ingreso y Digitación -->
+                <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                    <h3 class="section-heading text-lg font-bold text-tome-navy mb-1">Nuevo Ingreso de Documento</h3>
+                    <p class="text-sm text-slate-600 mb-4">Al guardar, arranca el reloj de 30 días y queda listo para egreso.</p>
+
+                    <form id="form-ingresos" class="space-y-3.5">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-800 mb-1">N° Providencia / ID</label>
+                                <input type="text" id="ing-iddoc" value="1457415" required class="w-full text-sm font-mono font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-tome-blue">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-800 mb-1">Canal Recepción</label>
+                                <select id="ing-canal" class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-tome-blue">
+                                    <option value="Correo Facturas DAF">Correo Facturas</option>
+                                    <option value="Mesón Oficina de Partes">Mesón Físico</option>
+                                    <option value="Derivado Unidad Técnica">Unidad Técnica</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-800 mb-1">Fecha Emisión SII</label>
+                                <input type="date" id="ing-fecha-emision" value="2026-11-30" required class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-2.5 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-800 mb-1">Fecha Ingreso Muni</label>
+                                <input type="date" id="ing-fecha-ingreso" value="2026-12-01" required class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-2.5 py-2">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-800 mb-1">RUT Proveedor</label>
+                            <input type="text" id="ing-rut" placeholder="Ej: 76.197.474-2" required class="w-full text-sm text-slate-900 placeholder-slate-400 border border-slate-300 rounded-lg px-3 py-2">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-800 mb-1">Razón Social / Casa Comercial</label>
+                            <input type="text" id="ing-proveedor" placeholder="Ej: TORNERIA ALEX LEIVA EIRL" required class="w-full text-sm text-slate-900 placeholder-slate-400 border border-slate-300 rounded-lg px-3 py-2">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-800 mb-1">N° Factura / Boleta</label>
+                                <input type="text" id="ing-folio" placeholder="Ej: 805" required class="w-full text-sm text-slate-900 placeholder-slate-400 border border-slate-300 rounded-lg px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-800 mb-1">Monto Total ($)</label>
+                                <input type="number" id="ing-valor" placeholder="Ej: 1250000" required class="w-full text-sm text-slate-900 placeholder-slate-400 border border-slate-300 rounded-lg px-3 py-2">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-800 mb-1">Glosa / Descripción</label>
+                            <input type="text" id="ing-glosa" placeholder="Ej: ADQUISICION MATERIALES MANTENCION" required class="w-full text-sm text-slate-900 placeholder-slate-400 border border-slate-300 rounded-lg px-3 py-2">
+                        </div>
+
+                        <div class="pt-1 space-y-2.5">
+                            <button type="submit" data-accion="DIRECTO" class="w-full bg-tome-blue hover:bg-tome-navy text-white font-bold text-sm py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2">
+                                <span>Guardar y Traspasar a Adquisiciones</span>
+                                <span>→</span>
+                            </button>
+                            <button type="button" onclick="guardarSoloEnBandeja()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm py-2 rounded-lg transition">
+                                Guardar en Bandeja de Ingresos
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Bandeja de Oficina de Ingresos con Filtros -->
+                <div class="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-5 border-b border-slate-200 space-y-3.5">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div>
+                                <h3 class="section-heading text-lg font-bold text-tome-navy">Registro y Egreso a Adquisiciones</h3>
+                                <p class="text-sm text-slate-600">Filtra documentos ingresados para revisar o despachar hacia Adquisiciones.</p>
+                            </div>
+                            <span class="text-sm font-bold bg-tome-soft text-tome-blue px-3.5 py-1 rounded-full self-start">Hoy: 01/12/2026</span>
+                        </div>
+
+                        <!-- Barra de Filtros Oficina de Ingresos (Sin numeración) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="ing-filter-search" oninput="renderIngresos()" placeholder="🔍 Buscar ID, RUT, Proveedor, Factura..." class="text-sm text-slate-900 placeholder-slate-500 border border-slate-300 rounded-lg px-3.5 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-tome-blue">
+                            <select id="ing-filter-estado" onchange="renderIngresos()" class="text-sm text-slate-900 font-medium border border-slate-300 rounded-lg px-3.5 py-2 bg-white focus:outline-none focus:border-tome-blue">
+                                <option value="TODOS">Ver: Todos los Ingresos</option>
+                                <option value="PENDIENTES">Ver: Pendientes de Egreso</option>
+                                <option value="DERIVADAS">Ver: Ya Egresadas / En Flujo</option>
+                            </select>
+                            <select id="ing-filter-canal" onchange="renderIngresos()" class="text-sm text-slate-900 font-medium border border-slate-300 rounded-lg px-3.5 py-2 bg-white focus:outline-none focus:border-tome-blue">
+                                <option value="TODOS">Canal: Todos</option>
+                                <option value="Correo Facturas DAF">Correo Facturas DAF</option>
+                                <option value="Mesón Oficina de Partes">Mesón Oficina de Partes</option>
+                                <option value="Derivado Unidad Técnica">Derivado Unidad Técnica</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-xs font-extrabold uppercase text-slate-700 border-b border-slate-300">
+                                    <th class="py-3.5 px-4">ID / Providencia</th>
+                                    <th class="py-3.5 px-4">Fechas</th>
+                                    <th class="py-3.5 px-4">Proveedor / RUT</th>
+                                    <th class="py-3.5 px-4">Documento / Glosa</th>
+                                    <th class="py-3.5 px-4 text-right">Valor</th>
+                                    <th class="py-3.5 px-4 text-right">Egreso / Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-ingresos-body" class="divide-y divide-slate-200 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VISTA: DEPARTAMENTO DE ADQUISICIONES
+             ================================================================= -->
+        <section id="view-adquisiciones" class="app-view hidden space-y-6">
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-5 flex items-start gap-3">
+                <span class="text-2xl">🗂️</span>
+                <div>
+                    <h4 class="text-base font-bold text-amber-950">Adquisiciones — Armado de Expediente y Gestión de Firmas</h4>
+                    <p class="text-sm text-amber-900 mt-0.5">Asocia <strong>Orden de Compra (O/C)</strong>, <strong>Licitación / ChileCompra</strong>, <strong>Certificado de Recepción</strong> y registra salidas/retornos a unidades técnicas (DOM, DIDECO, Operaciones) antes de derivar a pago.</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-200 space-y-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <h3 class="section-heading text-lg font-bold text-tome-navy">Bandeja de Expedientes — Adquisiciones</h3>
+                        <button type="button" onclick="resetFiltrosAdq()" class="text-sm font-bold text-tome-blue hover:underline self-start sm:self-auto">
+                            Limpiar filtros
+                        </button>
+                    </div>
+                    <!-- Barra de Filtros Adquisiciones -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" id="adq-filter-search" oninput="renderAdquisiciones()" placeholder="🔍 Buscar ID, Proveedor, Factura o N° O/C..." class="text-sm text-slate-900 placeholder-slate-500 border border-slate-300 rounded-lg px-3.5 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-tome-blue">
+                        <select id="adq-filter-estado" onchange="renderAdquisiciones()" class="text-sm text-slate-900 font-medium border border-slate-300 rounded-lg px-3.5 py-2 bg-white focus:outline-none focus:border-tome-blue">
+                            <option value="TODOS">Estado: Todos en Adquisiciones</option>
+                            <option value="EN_ADQUISICIONES">En Revisión Interna</option>
+                            <option value="EN_FIRMA_EXTERNA">Enviado a Firma Externa</option>
+                            <option value="DEVUELTO">Devueltas desde Finanzas</option>
+                        </select>
+                        <select id="adq-filter-unidad" onchange="renderAdquisiciones()" class="text-sm text-slate-900 font-medium border border-slate-300 rounded-lg px-3.5 py-2 bg-white focus:outline-none focus:border-tome-blue">
+                            <option value="TODAS">Unidad V°B°: Todas</option>
+                            <option value="DOM">DOM (Obras)</option>
+                            <option value="DIDECO">DIDECO</option>
+                            <option value="OPERACIONES">Operaciones</option>
+                            <option value="JEFATURA">Jefatura DAF</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-extrabold uppercase text-slate-700 border-b border-slate-300">
+                                <th class="py-3.5 px-4">ID / Providencia</th>
+                                <th class="py-3.5 px-4">Proveedor / Documento</th>
+                                <th class="py-3.5 px-4">N° O/C y Licitación</th>
+                                <th class="py-3.5 px-4">Cert. Recepción</th>
+                                <th class="py-3.5 px-4">Unidad V°B° / Firma</th>
+                                <th class="py-3.5 px-4 text-center">Plazo</th>
+                                <th class="py-3.5 px-4 text-right">Gestionar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-adquisiciones-body" class="divide-y divide-slate-200 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VISTA: DEPARTAMENTO DE FINANZAS
+             ================================================================= -->
+        <section id="view-finanzas" class="app-view hidden space-y-6">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <span class="text-2xl">💰</span>
+                    <div>
+                        <h4 class="text-base font-bold text-emerald-950">Finanzas y Pagos — Auditoría Final, Decreto y Egreso</h4>
+                        <p class="text-sm text-emerald-900 mt-0.5">Ordenado por antigüedad para cumplir la Ley de 30 días. Si falta un respaldo, use <strong>Devolver</strong> indicando el motivo exacto.</p>
+                    </div>
+                </div>
+                <span class="text-sm font-bold bg-white text-emerald-950 border border-emerald-300 px-3.5 py-2 rounded-lg shrink-0">
+                    📅 Ventana Cierre Contable: Días 1 al 15
+                </span>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-200 space-y-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <h3 class="section-heading text-lg font-bold text-tome-navy">Cola de Pago — Departamento de Finanzas</h3>
+                        <button type="button" onclick="resetFiltrosFin()" class="text-sm font-bold text-tome-blue hover:underline self-start sm:self-auto">
+                            Limpiar filtros
+                        </button>
+                    </div>
+                    <!-- Barra de Filtros Finanzas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" id="fin-filter-search" oninput="renderFinanzas()" placeholder="🔍 Buscar ID, Proveedor, Factura, Decreto..." class="text-sm text-slate-900 placeholder-slate-500 border border-slate-300 rounded-lg px-3.5 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-tome-blue">
+                        <select id="fin-filter-estado" onchange="renderFinanzas()" class="text-sm text-slate-900 font-medium border border-slate-300 rounded-lg px-3.5 py-2 bg-white focus:outline-none focus:border-tome-blue">
+                            <option value="TODOS">Estado: Todos (Pendientes y Pagados)</option>
+                            <option value="EN_PAGO_FINANZAS">Pendientes de Pago</option>
+                            <option value="PAGADO">Pagados (Con Decreto)</option>
+                        </select>
+                        <select id="fin-filter-urgencia" onchange="renderFinanzas()" class="text-sm text-slate-900 font-medium border border-slate-300 rounded-lg px-3.5 py-2 bg-white focus:outline-none focus:border-tome-blue">
+                            <option value="TODAS">Prioridad 30 días: Todas</option>
+                            <option value="URGENTE">🟡🔴 Urgentes (+16 días)</option>
+                            <option value="NORMAL">🟢 En Plazo (0–15 días)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-xs font-extrabold uppercase text-slate-700 border-b border-slate-300">
+                                <th class="py-3.5 px-4">ID / Providencia</th>
+                                <th class="py-3.5 px-4">Proveedor</th>
+                                <th class="py-3.5 px-4">Documento / O/C</th>
+                                <th class="py-3.5 px-4 text-right">Valor ($)</th>
+                                <th class="py-3.5 px-4">F. Derivación</th>
+                                <th class="py-3.5 px-4 text-center">Semáforo 30d</th>
+                                <th class="py-3.5 px-4 text-right">Resolución</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-finanzas-body" class="divide-y divide-slate-200 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VISTA: BUSCADOR DE PROVEEDORES
+             ================================================================= -->
+        <section id="view-buscador" class="app-view hidden space-y-6">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+                <h3 class="section-heading text-xl font-bold text-tome-navy mb-2">Consulta Rápida de Estado para Proveedores</h3>
+                <p class="text-sm text-slate-600 mb-4">Responda consultas telefónicas en segundos filtrando por RUT, Razón Social, N° Factura o N° de Providencia.</p>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="provider-search-input" onkeyup="renderBuscador(this.value)" placeholder="Ej: 76.518.830-K, Nahuen, Fernando Perez, 1448889..." class="flex-1 text-base text-slate-900 placeholder-slate-400 border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:border-tome-blue">
+                    <button type="button" onclick="renderBuscador(document.getElementById('provider-search-input').value)" class="bg-tome-blue hover:bg-tome-navy text-white text-sm font-bold px-6 py-2.5 rounded-lg transition">
+                        Consultar Historial
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 mt-4 text-sm">
+                    <span class="text-slate-600 font-semibold">Búsquedas rápidas:</span>
+                    <button type="button" onclick="filtroRapido('Nahuen')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-800 font-semibold transition">Constructora Nahuen</button>
+                    <button type="button" onclick="filtroRapido('Perez')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-800 font-semibold transition">Fernando Pérez</button>
+                    <button type="button" onclick="filtroRapido('San Marco')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-800 font-semibold transition">Constructora San Marco (Devuelta)</button>
+                    <button type="button" onclick="filtroRapido('')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-800 font-semibold transition">Ver Todas</button>
+                </div>
+            </div>
+
+            <div id="provider-results-container" class="space-y-4"></div>
+        </section>
+
+    </main>
+
+    <!-- MODALES INTERACTIVOS -->
+    <!-- Modal Gestión Expediente Adquisiciones -->
+    <div id="modal-adquisiciones" class="modal-backdrop hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-tome-navy text-white px-6 py-4 flex items-center justify-between border-b-4 border-tome-orange">
+                <h4 class="font-bold text-lg">Completar Expediente — Adquisiciones</h4>
+                <button type="button" onclick="closeAllModals()" class="text-blue-200 hover:text-white text-2xl font-bold">&times;</button>
+            </div>
+            <form id="form-modal-adq" class="p-6 space-y-4">
+                <input type="hidden" id="adq-doc-id">
+                <div class="bg-slate-100 p-3.5 rounded-lg border border-slate-200 text-sm">
+                    <p id="adq-doc-resumen" class="font-bold text-tome-navy"></p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-1">N° Orden de Compra (O/C)</label>
+                        <input type="text" id="adq-oc" placeholder="Ej: 1050" required class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-1">ID Licitación / ChileCompra</label>
+                        <input type="text" id="adq-licitacion" placeholder="Ej: 2656-21-LR25" class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-1">N° Cert. Recepción</label>
+                        <input type="text" id="adq-recepcion" placeholder="Ej: 62750" class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-1">N° Memo / FUSA</label>
+                        <input type="text" id="adq-memo" placeholder="Ej: 32560" class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-800 mb-1">Destino Siguiente</label>
+                    <select id="adq-destino" class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2">
+                        <option value="FINANZAS">Derivar Completo a Finanzas (Para Pago)</option>
+                        <option value="DOM">Enviar a Firma V°B° — Dirección de Obras (DOM)</option>
+                        <option value="DIDECO">Enviar a Firma V°B° — DIDECO</option>
+                        <option value="OPERACIONES">Enviar a Firma V°B° — Dirección de Operaciones</option>
+                        <option value="JEFATURA_DAF">Enviar a Firma Jefatura DAF</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAllModals()" class="px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 rounded-lg">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-bold bg-tome-blue hover:bg-tome-navy text-white rounded-lg shadow">Guardar y Avanzar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Devolución desde Finanzas -->
+    <div id="modal-devolucion" class="modal-backdrop hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-red-700 text-white px-6 py-4 flex items-center justify-between">
+                <h4 class="font-bold text-lg">Devolver Factura a Adquisiciones</h4>
+                <button type="button" onclick="closeAllModals()" class="text-red-200 hover:text-white text-2xl font-bold">&times;</button>
+            </div>
+            <form id="form-modal-devolver" class="p-6 space-y-4">
+                <input type="hidden" id="dev-doc-id">
+                <p id="dev-doc-resumen" class="text-sm font-bold text-slate-800 bg-red-50 p-3.5 rounded-lg border border-red-200"></p>
+                <div>
+                    <label class="block text-sm font-bold text-slate-800 mb-1">Motivo de Devolución (Obligatorio)</label>
+                    <select id="dev-motivo-select" onchange="actualizarMotivoDev(this.value)" class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2 mb-2">
+                        <option value="Falta firma de Recepción Conforme de unidad técnica">Falta firma de Recepción Conforme</option>
+                        <option value="Diferencia entre monto de Orden de Compra y Factura">Diferencia monto O/C vs Factura</option>
+                        <option value="Falta Certificado de Disponibilidad Presupuestaria / Memo">Falta Memo / Respaldo administrativo</option>
+                        <option value="Otro">Otro motivo (especificar abajo)</option>
+                    </select>
+                    <textarea id="dev-observacion" rows="3" placeholder="Detalle adicional para Adquisiciones..." class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2" required></textarea>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeAllModals()" class="px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 rounded-lg">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-bold bg-red-600 hover:bg-red-700 text-white rounded-lg shadow">Confirmar Devolución</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Registrar Decreto de Pago -->
+    <div id="modal-pago" class="modal-backdrop hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-emerald-700 text-white px-6 py-4 flex items-center justify-between">
+                <h4 class="font-bold text-lg">Registrar Decreto de Pago y Egreso</h4>
+                <button type="button" onclick="closeAllModals()" class="text-emerald-200 hover:text-white text-2xl font-bold">&times;</button>
+            </div>
+            <form id="form-modal-pago" class="p-6 space-y-4">
+                <input type="hidden" id="pago-doc-id">
+                <p id="pago-doc-resumen" class="text-sm font-bold text-emerald-950 bg-emerald-50 p-3.5 rounded-lg border border-emerald-200"></p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-1">N° Decreto de Pago</label>
+                        <input type="text" id="pago-decreto" placeholder="Ej: 2915" required class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-1">N° Egreso SMC</label>
+                        <input type="text" id="pago-egreso" placeholder="Ej: 4512" required class="w-full text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeAllModals()" class="px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 rounded-lg">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow">Finalizar y Pagar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-tome-navy text-blue-100 text-sm py-5 border-t-4 border-t-tome-orange mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>© 2026 <strong>Ilustre Municipalidad de Tomé</strong> — Dirección de Administración y Finanzas (DAF)</p>
+            <p class="text-blue-200">Portal Interno de Gestión y Trazabilidad Documental</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT INTEGRADO CON DATOS FICTICIOS COMPLETOS -->
+    <script>
+        let facturas = [
+            {
+                id: 1,
+                iddoc: "1448889",
+                canal: "Correo Facturas DAF",
+                rut: "76.518.830-K",
+                proveedor: "SOCIEDAD CONSTRUCTORA NAHUEN",
+                folio: "Fact. 1345",
+                valor: 12450000,
+                fechaEmision: "2026-11-15",
+                fechaIngreso: "2026-11-17",
+                diasTranscurridos: 14,
+                glosa: "PROYECTO CONSTRUCCION CASETAS SANITARIAS EN RAFAEL E.P. N° 19",
+                oc: "1050",
+                licitacion: "E.P. N° 19",
+                certRecepcion: "62750",
+                memo: "83046",
+                unidadVB: "DOM (Firmado)",
+                estado: "EN_PAGO_FINANZAS",
+                fechaDerivacion: "2026-11-26",
+                decreto: "",
+                egreso: "",
+                observacion: "",
+                historial: [
+                    { fecha: "17/11/2026", oficina: "Oficina de Ingresos", detalle: "Ingreso documento, asignación Providencia N° 1448889 y digitación base" },
+                    { fecha: "24/11/2026", oficina: "Adquisiciones", detalle: "Adjunta O/C 1050, Cert. Recepción 62750 y V°B° DOM" },
+                    { fecha: "26/11/2026", oficina: "Finanzas y Pagos", detalle: "En cola de pago para emisión de Decreto" }
+                ]
+            },
+            {
+                id: 2,
+                iddoc: "1457402",
+                canal: "Correo Facturas DAF",
+                rut: "76.197.474-2",
+                proveedor: "TORNERIA ALEX LEIVA EIRL",
+                folio: "Fact. 804",
+                valor: 4807144,
+                fechaEmision: "2026-11-10",
+                fechaIngreso: "2026-11-12",
+                diasTranscurridos: 19,
+                glosa: "SERVICIO DE REPARACION MAQUINARIA MUNICIPAL",
+                oc: "326-978",
+                licitacion: "2656-21-LR25",
+                certRecepcion: "62604",
+                memo: "32560",
+                unidadVB: "OPERACIONES (En firma)",
+                estado: "EN_FIRMA_EXTERNA",
+                fechaDerivacion: "2026-11-25",
+                decreto: "",
+                egreso: "",
+                observacion: "",
+                historial: [
+                    { fecha: "12/11/2026", oficina: "Oficina de Ingresos", detalle: "Ingreso documento, asignación Providencia N° 1457402 y traspaso a Adquisiciones" },
+                    { fecha: "25/11/2026", oficina: "Adquisiciones", detalle: "Enviada a Dirección de Operaciones para firma recepción conforme" }
+                ]
+            },
+            {
+                id: 3,
+                iddoc: "6284",
+                canal: "Mesón Oficina de Partes",
+                rut: "76.033.306-9",
+                proveedor: "CONSTRUCTORA SAN MARCO LTDA",
+                folio: "Fact. 101",
+                valor: 10107914,
+                fechaEmision: "2026-11-04",
+                fechaIngreso: "2026-11-05",
+                diasTranscurridos: 26,
+                glosa: "OBRAS CIVILES Y MEJORAMIENTO ESPACIO PUBLICO",
+                oc: "740",
+                licitacion: "2656-14-LP26",
+                certRecepcion: "50044",
+                memo: "37677",
+                unidadVB: "DOM",
+                estado: "DEVUELTO",
+                fechaDerivacion: "2026-11-28",
+                decreto: "",
+                egreso: "",
+                observacion: "Falta timbre y firma original de Recepción Conforme del ITO de la DOM.",
+                historial: [
+                    { fecha: "05/11/2026", oficina: "Oficina de Ingresos", detalle: "Ingreso documento Providencia N° 6284 y egreso a Adquisiciones" },
+                    { fecha: "18/11/2026", oficina: "Adquisiciones", detalle: "Derivada a Finanzas con O/C 740" },
+                    { fecha: "28/11/2026", oficina: "Finanzas y Pagos", detalle: "DEVUELTO: Falta timbre y firma original de Recepción Conforme del ITO de la DOM." }
+                ]
+            },
+            {
+                id: 4,
+                iddoc: "1456852",
+                canal: "Derivado Unidad Técnica",
+                rut: "5.931.492-0",
+                proveedor: "FERNANDO PEREZ RODRIGUEZ",
+                folio: "Bol. Hon. 48",
+                valor: 2018750,
+                fechaEmision: "2026-11-24",
+                fechaIngreso: "2026-11-25",
+                diasTranscurridos: 6,
+                glosa: "ARRIENDO INMUEBLE BIBLIOTECA MUNICIPAL NOVIEMBRE 2026",
+                oc: "1107",
+                licitacion: "CONTRATO ARRIENDO",
+                certRecepcion: "62910",
+                memo: "D-956",
+                unidadVB: "DIDECO",
+                estado: "EN_ADQUISICIONES",
+                fechaDerivacion: "2026-11-26",
+                decreto: "",
+                egreso: "",
+                observacion: "",
+                historial: [
+                    { fecha: "25/11/2026", oficina: "Oficina de Ingresos", detalle: "Ingreso documento Providencia N° 1456852, digitación y egreso a Adquisiciones" }
+                ]
+            },
+            {
+                id: 5,
+                iddoc: "1457408",
+                canal: "Correo Facturas DAF",
+                rut: "90.299.000-3",
+                proveedor: "TELSUR S.A.",
+                folio: "Fact. 13480504",
+                valor: 714268,
+                fechaEmision: "2026-11-28",
+                fechaIngreso: "2026-11-30",
+                diasTranscurridos: 1,
+                glosa: "SERVICIO INTERNET Y ENLACE DE DATOS MUNICIPAL",
+                oc: "",
+                licitacion: "",
+                certRecepcion: "",
+                memo: "",
+                unidadVB: "",
+                estado: "EN_INGRESOS",
+                fechaDerivacion: "2026-11-30",
+                decreto: "",
+                egreso: "",
+                observacion: "",
+                historial: [
+                    { fecha: "30/11/2026", oficina: "Oficina de Ingresos", detalle: "Ingreso electrónico y asignación ID 1457408 (Pendiente traspaso a Adquisiciones)" }
+                ]
+            },
+            {
+                id: 6,
+                iddoc: "6377",
+                canal: "Mesón Oficina de Partes",
+                rut: "76.465.237-1",
+                proveedor: "MULTICOMERCIAL CHILLAN LTDA",
+                folio: "Fact. 7709",
+                valor: 505274,
+                fechaEmision: "2026-11-02",
+                fechaIngreso: "2026-11-03",
+                diasTranscurridos: 12,
+                glosa: "ADQUISICION MATERIALES DE FERRETERIA Y MANTENCION",
+                oc: "870",
+                licitacion: "CM",
+                certRecepcion: "49982",
+                memo: "2013",
+                unidadVB: "BODEGA (Conforme)",
+                estado: "PAGADO",
+                fechaDerivacion: "2026-11-15",
+                decreto: "2858",
+                egreso: "4410",
+                observacion: "",
+                historial: [
+                    { fecha: "03/11/2026", oficina: "Oficina de Ingresos", detalle: "Ingreso Providencia N° 6377 y egreso a Adquisiciones" },
+                    { fecha: "10/11/2026", oficina: "Adquisiciones", detalle: "Expediente completo derivado a Finanzas" },
+                    { fecha: "15/11/2026", oficina: "Finanzas y Pagos", detalle: "PAGADO — Decreto N° 2858 / Egreso N° 4410 (Reloj detenido en 12 días)" }
+                ]
+            },
+            {
+                id: 7,
+                iddoc: "1457411",
+                canal: "Mesón Oficina de Partes",
+                rut: "77.342.190-5",
+                proveedor: "COMERCIAL Y FERRETERIA BIOBIO SPA",
+                folio: "Fact. 4512",
+                valor: 1890400,
+                fechaEmision: "2026-11-29",
+                fechaIngreso: "2026-12-01",
+                diasTranscurridos: 0,
+                glosa: "SUMINISTRO PINTURAS Y INSUMOS SEÑALETICA VIAL",
+                oc: "",
+                licitacion: "",
+                certRecepcion: "",
+                memo: "",
+                unidadVB: "",
+                estado: "EN_INGRESOS",
+                fechaDerivacion: "2026-12-01",
+                decreto: "",
+                egreso: "",
+                observacion: "",
+                historial: [
+                    { fecha: "01/12/2026", oficina: "Oficina de Ingresos", detalle: "Recepción en mesón físico y digitación inicial" }
+                ]
+            },
+            {
+                id: 8,
+                iddoc: "1457412",
+                canal: "Derivado Unidad Técnica",
+                rut: "14.892.310-7",
+                proveedor: "MARIA CAROLINA SOTO VALENZUELA",
+                folio: "Bol. Hon. 112",
+                valor: 950000,
+                fechaEmision: "2026-11-30",
+                fechaIngreso: "2026-12-01",
+                diasTranscurridos: 0,
+                glosa: "ASESORIA TECNICA PROGRAMA FOMENTO PRODUCTIVO",
+                oc: "",
+                licitacion: "",
+                certRecepcion: "",
+                memo: "",
+                unidadVB: "",
+                estado: "EN_INGRESOS",
+                fechaDerivacion: "2026-12-01",
+                decreto: "",
+                egreso: "",
+                observacion: "",
+                historial: [
+                    { fecha: "01/12/2026", oficina: "Oficina de Ingresos", detalle: "Ingreso boleta electrónica derivada por DIDECO" }
+                ]
+            },
+            {
+                id: 9,
+                iddoc: "1456990",
+                canal: "Correo Facturas DAF",
+                rut: "76.881.204-8",
+                proveedor: "IMPRENTA Y DISEÑO DEL SUR LTDA",
+                folio: "Fact. 3290",
+                valor: 1340000,
+                fechaEmision: "2026-11-21",
+                fechaIngreso: "2026-11-23",
+                diasTranscurridos: 8,
+                glosa: "IMPRESION DIPTICOS Y SEÑALETICA TEMPORADA ESTIVAL",
+                oc: "1142",
+                licitacion: "2656-88-CM26",
+                certRecepcion: "62880",
+                memo: "1120",
+                unidadVB: "JEFATURA (En revisión)",
+                estado: "EN_ADQUISICIONES",
+                fechaDerivacion: "2026-11-27",
+                decreto: "",
+                egreso: "",
+                observacion: "",
+                historial: [
+                    { fecha: "23/11/2026", oficina: "Oficina de Ingresos", detalle: "Ingreso electrónico y traspaso inmediato a Adquisiciones" },
+                    { fecha: "27/11/2026", oficina: "Adquisiciones", detalle: "Asociada O/C 1142 y Certificado de Recepción" }
+                ]
+            },
+            {
+                id: 10,
+                iddoc: "1455120",
+                canal: "Correo Facturas DAF",
+                rut: "96.540.110-2",
+                proveedor: "SERVICIOS INFORMATICOS AUSTRAL S.A.",
+                folio: "Fact. 9821",
+                valor: 3650000,
+                fechaEmision: "2026-11-11",
+                fechaIngreso: "2026-11-13",
+                diasTranscurridos: 18,
+                glosa: "RENOVACION LICENCIAS SOFTWARE Y SOPORTE SERVIDORES",
+                oc: "994",
+                licitacion: "2656-19-LE26",
+                certRecepcion: "62410",
+                memo: "4098",
+                unidadVB: "JEFATURA DAF (Firmado)",
+                estado: "EN_PAGO_FINANZAS",
+                fechaDerivacion: "2026-11-28",
+                decreto: "",
+                egreso: "",
+                observacion: "",
+                historial: [
+                    { fecha: "13/11/2026", oficina: "Oficina de Ingresos", detalle: "Ingreso y registro Providencia N° 1455120" },
+                    { fecha: "28/11/2026", oficina: "Adquisiciones", detalle: "Expediente visado derivado a Finanzas para decreto" }
+                ]
+            },
+            {
+                id: 11,
+                iddoc: "6190",
+                canal: "Mesón Oficina de Partes",
+                rut: "76.112.904-1",
+                proveedor: "DISTRIBUIDORA DE COMBUSTIBLES COSTA SUR",
+                folio: "Fact. 19402",
+                valor: 6420800,
+                fechaEmision: "2026-10-28",
+                fechaIngreso: "2026-10-30",
+                diasTranscurridos: 15,
+                glosa: "SUMINISTRO PETROLEO DIESEL FLOTA CAMIONES ASEO",
+                oc: "812",
+                licitacion: "2656-05-LP25",
+                certRecepcion: "49810",
+                memo: "1940",
+                unidadVB: "OPERACIONES (Conforme)",
+                estado: "PAGADO",
+                fechaDerivacion: "2026-11-14",
+                decreto: "2841",
+                egreso: "4389",
+                observacion: "",
+                historial: [
+                    { fecha: "30/10/2026", oficina: "Oficina de Ingresos", detalle: "Ingreso factura combustible flota municipal" },
+                    { fecha: "08/11/2026", oficina: "Adquisiciones", detalle: "Validación guías de despacho y O/C 812" },
+                    { fecha: "14/11/2026", oficina: "Finanzas y Pagos", detalle: "PAGADO — Decreto N° 2841 / Egreso N° 4389" }
+                ]
+            }
+        ];
+
+        const formatCLP = (num) => "$" + Number(num || 0).toLocaleString("es-CL");
+
+        function getSemaforoBadge(f) {
+            if (f.estado === "PAGADO") {
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800 border border-slate-300">🛑 ${f.diasTranscurridos}d (Pagado)</span>`;
+            }
+            if (f.diasTranscurridos >= 23 || f.estado === "DEVUELTO") {
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-red-100 text-red-900 border border-red-300">🔴 ${f.diasTranscurridos} días</span>`;
+            }
+            if (f.diasTranscurridos >= 16) {
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">🟡 ${f.diasTranscurridos} días</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">🟢 ${f.diasTranscurridos} días</span>`;
+        }
+
+        function getEstadoBadge(estado) {
+            const map = {
+                EN_INGRESOS: { label: "Oficina de Ingresos", cls: "bg-blue-100 text-tome-navy border border-blue-200" },
+                EN_ADQUISICIONES: { label: "En Adquisiciones", cls: "bg-amber-100 text-amber-950 border border-amber-200" },
+                EN_FIRMA_EXTERNA: { label: "En Firma Externa", cls: "bg-purple-100 text-purple-950 border border-purple-200" },
+                EN_PAGO_FINANZAS: { label: "En Finanzas (Pago)", cls: "bg-emerald-100 text-emerald-950 border border-emerald-200" },
+                DEVUELTO: { label: "Devuelto", cls: "bg-red-100 text-red-900 border border-red-300 font-extrabold" },
+                PAGADO: { label: "Pagado", cls: "bg-slate-800 text-white" }
+            };
+            const info = map[estado] || { label: estado, cls: "bg-slate-100 text-slate-900" };
+            return `<span class="inline-block px-3 py-1 rounded-md text-xs font-bold ${info.cls}">${info.label}</span>`;
+        }
+
+        const viewTitles = {
+            dashboard: "Panel General de Control de Facturas y Boletas",
+            ingresos: "Oficina de Ingresos — Registro y Traspaso",
+            adquisiciones: "Departamento de Adquisiciones — Expedientes y V°B°",
+            finanzas: "Finanzas y Pagos — Auditoría y Decretos",
+            buscador: "Consulta de Trazabilidad para Proveedores"
+        };
+
+        function switchView(viewName) {
+            document.querySelectorAll(".app-view").forEach(v => v.classList.add("hidden"));
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove("hidden");
+
+            document.querySelectorAll(".nav-pill").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.view === viewName);
+            });
+
+            const selector = document.getElementById("role-selector");
+            if (selector) selector.value = viewName;
+
+            const titleEl = document.getElementById("view-title");
+            if (titleEl && viewTitles[viewName]) {
+                titleEl.textContent = viewTitles[viewName];
+            }
+            renderAll();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderKPIs() {
+            const activas = facturas.filter(f => f.estado !== "PAGADO");
+            const verdes = activas.filter(f => f.diasTranscurridos <= 15 && f.estado !== "DEVUELTO");
+            const amarillas = activas.filter(f => f.diasTranscurridos >= 16 && f.diasTranscurridos <= 22 && f.estado !== "DEVUELTO");
+            const rojas = activas.filter(f => f.diasTranscurridos >= 23 || f.estado === "DEVUELTO");
+
+            document.getElementById("kpi-total").textContent = activas.length;
+            document.getElementById("kpi-verde").textContent = verdes.length;
+            document.getElementById("kpi-amarillo").textContent = amarillas.length;
+            document.getElementById("kpi-rojo").textContent = rojas.length;
+        }
+
+        // =====================================================================
+        // RENDER CONSOLIDADA (DASHBOARD) CON FILTROS
+        // =====================================================================
+        function renderConsolidada() {
+            const q = (document.getElementById("dash-search")?.value || "").trim().toLowerCase();
+            const filtroEstado = document.getElementById("filter-estado").value;
+            const filtroSem = document.getElementById("filter-semaforo").value;
+            const tbody = document.getElementById("tabla-consolidada-body");
+
+            const lista = facturas.filter(f => {
+                const matchText = !q ||
+                    f.iddoc.toLowerCase().includes(q) ||
+                    f.rut.toLowerCase().includes(q) ||
+                    f.proveedor.toLowerCase().includes(q) ||
+                    f.folio.toLowerCase().includes(q);
+
+                const matchEstado = filtroEstado === "TODOS" || f.estado === filtroEstado;
+
+                let matchSem = true;
+                if (filtroSem === "VERDE") matchSem = f.estado !== "PAGADO" && f.estado !== "DEVUELTO" && f.diasTranscurridos <= 15;
+                if (filtroSem === "AMARILLO") matchSem = f.estado !== "PAGADO" && f.estado !== "DEVUELTO" && f.diasTranscurridos >= 16 && f.diasTranscurridos <= 22;
+                if (filtroSem === "ROJO") matchSem = f.estado !== "PAGADO" && (f.diasTranscurridos >= 23 || f.estado === "DEVUELTO");
+                if (filtroSem === "PAGADO") matchSem = f.estado === "PAGADO";
+
+                return matchText && matchEstado && matchSem;
+            });
+
+            tbody.innerHTML = lista.length ? lista.map(f => `
+                <tr class="hover:bg-blue-50/60 transition">
+                    <td class="py-3.5 px-4 font-mono font-bold text-tome-navy text-sm">${f.iddoc}</td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900 text-sm">${f.proveedor}</div>
+                        <div class="text-xs text-slate-600 font-medium">${f.rut}</div>
+                    </td>
+                    <td class="py-3.5 px-4 font-semibold text-slate-800">${f.folio}</td>
+                    <td class="py-3.5 px-4 text-right font-extrabold text-slate-900">${formatCLP(f.valor)}</td>
+                    <td class="py-3.5 px-4">${getEstadoBadge(f.estado)}</td>
+                    <td class="py-3.5 px-4 text-center">${getSemaforoBadge(f)}</td>
+                    <td class="py-3.5 px-4 text-right">
+                        <button type="button" onclick="verTrazabilidad('${f.iddoc}')" class="text-sm font-bold text-tome-blue hover:underline">Ver ruta →</button>
+                    </td>
+                </tr>
+            `).join("") : `<tr><td colspan="7" class="py-8 text-center text-sm text-slate-600 font-medium">No se encontraron documentos con los filtros seleccionados.</td></tr>`;
+        }
+
+        function resetFiltrosDashboard() {
+            document.getElementById("dash-search").value = "";
+            document.getElementById("filter-estado").value = "TODOS";
+            document.getElementById("filter-semaforo").value = "TODOS";
+            renderConsolidada();
+        }
+
+        // =====================================================================
+        // RENDER OFICINA DE INGRESOS CON FILTROS
+        // =====================================================================
+        function renderIngresos() {
+            const tbody = document.getElementById("tabla-ingresos-body");
+            const q = (document.getElementById("ing-filter-search")?.value || "").trim().toLowerCase();
+            const est = document.getElementById("ing-filter-estado")?.value || "TODOS";
+            const canal = document.getElementById("ing-filter-canal")?.value || "TODOS";
+
+            const lista = facturas.filter(f => {
+                const matchText = !q ||
+                    f.iddoc.toLowerCase().includes(q) ||
+                    f.rut.toLowerCase().includes(q) ||
+                    f.proveedor.toLowerCase().includes(q) ||
+                    f.folio.toLowerCase().includes(q) ||
+                    (f.glosa || "").toLowerCase().includes(q);
+
+                let matchEstado = true;
+                if (est === "PENDIENTES") matchEstado = f.estado === "EN_INGRESOS";
+                if (est === "DERIVADAS") matchEstado = f.estado !== "EN_INGRESOS";
+
+                const matchCanal = canal === "TODOS" || f.canal === canal;
+
+                return matchText && matchEstado && matchCanal;
+            });
+
+            tbody.innerHTML = lista.length ? lista.map(f => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3.5 px-4">
+                        <div class="font-mono font-bold text-tome-navy">${f.iddoc}</div>
+                        <div class="text-xs text-slate-600 font-medium">${f.canal || "Correo Facturas DAF"}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-800">
+                        <div>Emisión: <strong>${f.fechaEmision}</strong></div>
+                        <div class="text-slate-600">Ingreso: ${f.fechaIngreso}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${f.proveedor}</div>
+                        <div class="text-xs text-slate-600 font-medium">${f.rut}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-xs text-slate-900">${f.folio}</div>
+                        <div class="text-xs text-slate-600 max-w-[210px] truncate" title="${f.glosa}">${f.glosa || "-"}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-right font-extrabold text-slate-900">${formatCLP(f.valor)}</td>
+                    <td class="py-3.5 px-4 text-right">
+                        ${f.estado === "EN_INGRESOS"
+                            ? `<button type="button" onclick="avanzarAAdquisiciones(${f.id})" class="bg-tome-blue hover:bg-tome-navy text-white text-xs font-bold px-3.5 py-2 rounded-lg transition shadow-sm">
+                                Egresar a Adq. →
+                               </button>`
+                            : getEstadoBadge(f.estado)
+                        }
+                    </td>
+                </tr>
+            `).join("") : `<tr><td colspan="6" class="py-8 text-center text-sm text-slate-600 font-medium">No hay registros en Oficina de Ingresos para este filtro.</td></tr>`;
+        }
+
+        // =====================================================================
+        // RENDER ADQUISICIONES CON FILTROS
+        // =====================================================================
+        function renderAdquisiciones() {
+            const tbody = document.getElementById("tabla-adquisiciones-body");
+            const q = (document.getElementById("adq-filter-search")?.value || "").trim().toLowerCase();
+            const est = document.getElementById("adq-filter-estado")?.value || "TODOS";
+            const unidad = document.getElementById("adq-filter-unidad")?.value || "TODAS";
+
+            const base = facturas.filter(f => ["EN_ADQUISICIONES", "EN_FIRMA_EXTERNA", "DEVUELTO"].includes(f.estado));
+            const lista = base.filter(f => {
+                const matchText = !q ||
+                    f.iddoc.toLowerCase().includes(q) ||
+                    f.proveedor.toLowerCase().includes(q) ||
+                    f.rut.toLowerCase().includes(q) ||
+                    f.folio.toLowerCase().includes(q) ||
+                    (f.oc || "").toLowerCase().includes(q);
+
+                const matchEstado = est === "TODOS" || f.estado === est;
+                const matchUnidad = unidad === "TODAS" || (f.unidadVB || "").toUpperCase().includes(unidad);
+
+                return matchText && matchEstado && matchUnidad;
+            });
+
+            tbody.innerHTML = lista.length ? lista.map(f => `
+                <tr class="hover:bg-slate-50 ${f.estado === "DEVUELTO" ? "bg-red-50/60" : ""}">
+                    <td class="py-3.5 px-4 font-mono font-bold text-tome-navy">
+                        ${f.iddoc}
+                        ${f.estado === "DEVUELTO" ? `<div class="text-xs text-red-800 font-sans font-extrabold mt-0.5">DEVUELTA</div>` : ""}
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${f.proveedor}</div>
+                        <div class="text-xs text-slate-700 font-medium">${f.folio} • ${formatCLP(f.valor)}</div>
+                        ${f.observacion ? `<div class="text-xs text-red-900 font-semibold bg-red-100 px-2.5 py-1 rounded mt-1.5 border border-red-200">Motivo: ${f.observacion}</div>` : ""}
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-800">
+                        <div>O/C: <strong>${f.oc || "Sin asignar"}</strong></div>
+                        <div class="text-slate-600">${f.licitacion || "-"}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs font-bold text-slate-800">${f.certRecepcion || "Pendiente"}</td>
+                    <td class="py-3.5 px-4 text-xs font-medium text-slate-800">${f.unidadVB || "En revisión interna"}</td>
+                    <td class="py-3.5 px-4 text-center">${getSemaforoBadge(f)}</td>
+                    <td class="py-3.5 px-4 text-right">
+                        <button type="button" onclick="abrirModalAdq(${f.id})" class="bg-tome-orange hover:bg-tome-orangeHover text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition">
+                            Completar / Derivar
+                        </button>
+                    </td>
+                </tr>
+            `).join("") : `<tr><td colspan="7" class="py-8 text-center text-sm text-slate-600 font-medium">No hay expedientes en Adquisiciones que coincidan con el filtro.</td></tr>`;
+        }
+
+        function resetFiltrosAdq() {
+            document.getElementById("adq-filter-search").value = "";
+            document.getElementById("adq-filter-estado").value = "TODOS";
+            document.getElementById("adq-filter-unidad").value = "TODAS";
+            renderAdquisiciones();
+        }
+
+        // =====================================================================
+        // RENDER FINANZAS CON FILTROS
+        // =====================================================================
+        function renderFinanzas() {
+            const tbody = document.getElementById("tabla-finanzas-body");
+            const q = (document.getElementById("fin-filter-search")?.value || "").trim().toLowerCase();
+            const est = document.getElementById("fin-filter-estado")?.value || "TODOS";
+            const urg = document.getElementById("fin-filter-urgencia")?.value || "TODAS";
+
+            const base = facturas.filter(f => ["EN_PAGO_FINANZAS", "PAGADO"].includes(f.estado));
+            const lista = base.filter(f => {
+                const matchText = !q ||
+                    f.iddoc.toLowerCase().includes(q) ||
+                    f.proveedor.toLowerCase().includes(q) ||
+                    f.rut.toLowerCase().includes(q) ||
+                    f.folio.toLowerCase().includes(q) ||
+                    (f.decreto || "").toLowerCase().includes(q) ||
+                    (f.egreso || "").toLowerCase().includes(q);
+
+                const matchEstado = est === "TODOS" || f.estado === est;
+
+                let matchUrg = true;
+                if (urg === "URGENTE") matchUrg = f.estado !== "PAGADO" && f.diasTranscurridos >= 16;
+                if (urg === "NORMAL") matchUrg = f.estado !== "PAGADO" && f.diasTranscurridos <= 15;
+
+                return matchText && matchEstado && matchUrg;
+            });
+
+            tbody.innerHTML = lista.length ? lista.map(f => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3.5 px-4 font-mono font-bold text-tome-navy">${f.iddoc}</td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${f.proveedor}</div>
+                        <div class="text-xs text-slate-600 font-medium">${f.rut}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-800">
+                        <div><strong>${f.folio}</strong></div>
+                        <div class="text-slate-600">O/C: ${f.oc || "-"} | Cert: ${f.certRecepcion || "-"}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-right font-extrabold text-slate-900">${formatCLP(f.valor)}</td>
+                    <td class="py-3.5 px-4 text-xs font-semibold text-slate-800">${f.fechaDerivacion}</td>
+                    <td class="py-3.5 px-4 text-center">${getSemaforoBadge(f)}</td>
+                    <td class="py-3.5 px-4 text-right">
+                        ${f.estado === "PAGADO"
+                            ? `<span class="text-xs font-extrabold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">Decreto N° ${f.decreto} / Egr. ${f.egreso}</span>`
+                            : `<div class="inline-flex gap-2">
+                                <button type="button" onclick="abrirModalDevolver(${f.id})" class="bg-red-100 hover:bg-red-200 text-red-900 text-xs font-bold px-3 py-1.5 rounded-lg transition">Devolver</button>
+                                <button type="button" onclick="abrirModalPago(${f.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition">Pagar</button>
+                               </div>`
+                        }
+                    </td>
+                </tr>
+            `).join("") : `<tr><td colspan="7" class="py-8 text-center text-sm text-slate-600 font-medium">No hay registros en Finanzas que coincidan con el filtro.</td></tr>`;
+        }
+
+        function resetFiltrosFin() {
+            document.getElementById("fin-filter-search").value = "";
+            document.getElementById("fin-filter-estado").value = "TODOS";
+            document.getElementById("fin-filter-urgencia").value = "TODAS";
+            renderFinanzas();
+        }
+
+        // =====================================================================
+        // RENDER BUSCADOR PROVEEDORES
+        // =====================================================================
+        function renderBuscador(query = "") {
+            const container = document.getElementById("provider-results-container");
+            const q = query.trim().toLowerCase();
+            const filtradas = !q ? facturas : facturas.filter(f =>
+                f.proveedor.toLowerCase().includes(q) ||
+                f.rut.toLowerCase().includes(q) ||
+                f.folio.toLowerCase().includes(q) ||
+                f.iddoc.toLowerCase().includes(q)
+            );
+
+            if (!filtradas.length) {
+                container.innerHTML = `<div class="bg-white rounded-xl p-8 text-center border border-slate-200 text-base text-slate-600">No se encontraron documentos para "<strong>${query}</strong>".</div>`;
+                return;
+            }
+
+            container.innerHTML = filtradas.map(f => `
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pb-4 border-b border-slate-200">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-mono text-xs font-extrabold bg-tome-soft text-tome-navy px-3 py-1 rounded border border-blue-200">ID / Prov. ${f.iddoc}</span>
+                                <h4 class="font-bold text-lg text-tome-navy">${f.proveedor}</h4>
+                                <span class="text-sm text-slate-600 font-medium">(${f.rut})</span>
+                            </div>
+                            <p class="text-sm text-slate-700 mt-1.5">Documento: <strong>${f.folio}</strong> • Monto: <strong>${formatCLP(f.valor)}</strong> • ${f.glosa}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${getEstadoBadge(f.estado)}
+                            ${getSemaforoBadge(f)}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                        ${f.historial.map(h => `
+                            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 relative">
+                                <div class="flex items-center justify-between text-xs font-extrabold text-tome-blue mb-1">
+                                    <span>${h.oficina}</span>
+                                    <span class="text-slate-600 font-semibold">${h.fecha}</span>
+                                </div>
+                                <p class="text-sm text-slate-800">${h.detalle}</p>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function renderAll() {
+            renderKPIs();
+            renderConsolidada();
+            renderIngresos();
+            renderAdquisiciones();
+            renderFinanzas();
+            renderBuscador(document.getElementById("provider-search-input")?.value || "");
+        }
+
+        document.getElementById("global-search-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const q = document.getElementById("global-search-input").value;
+            document.getElementById("provider-search-input").value = q;
+            switchView("buscador");
+            renderBuscador(q);
+        });
+
+        function filtroRapido(q) {
+            document.getElementById("provider-search-input").value = q;
+            renderBuscador(q);
+        }
+
+        function verTrazabilidad(iddoc) {
+            document.getElementById("provider-search-input").value = iddoc;
+            switchView("buscador");
+            renderBuscador(iddoc);
+        }
+
+        // =====================================================================
+        // ACCIONES OFICINA DE INGRESOS
+        // =====================================================================
+        function crearRegistroIngreso(enviarDirectoAdq) {
+            const iddoc = document.getElementById("ing-iddoc").value.trim();
+            const canal = document.getElementById("ing-canal").value;
+            const fechaEmision = document.getElementById("ing-fecha-emision").value;
+            const fechaIngreso = document.getElementById("ing-fecha-ingreso").value;
+            const rut = document.getElementById("ing-rut").value.trim();
+            const proveedor = document.getElementById("ing-proveedor").value.trim().toUpperCase();
+            const folio = document.getElementById("ing-folio").value.trim();
+            const valor = Number(document.getElementById("ing-valor").value);
+            const glosa = document.getElementById("ing-glosa").value.trim().toUpperCase();
+
+            if (!iddoc || !rut || !proveedor || !folio || !valor) {
+                alert("Por favor complete todos los campos obligatorios del ingreso.");
+                return;
+            }
+
+            const estadoInicial = enviarDirectoAdq ? "EN_ADQUISICIONES" : "EN_INGRESOS";
+            const detalleHistorial = enviarDirectoAdq
+                ? `Ingreso (${canal}), asignación ID ${iddoc}, digitación completa y egreso directo a Adquisiciones`
+                : `Ingreso (${canal}), asignación ID ${iddoc} y digitación base (En bandeja de Ingresos)`;
+
+            facturas.unshift({
+                id: Date.now(),
+                iddoc,
+                canal,
+                rut,
+                proveedor,
+                folio: folio.startsWith("Fact.") || folio.startsWith("Bol.") ? folio : `Fact. ${folio}`,
+                valor,
+                fechaEmision,
+                fechaIngreso,
+                diasTranscurridos: 0,
+                glosa: glosa || "INGRESADO POR " + canal.toUpperCase(),
+                oc: "",
+                licitacion: "",
+                certRecepcion: "",
+                memo: "",
+                unidadVB: "",
+                estado: estadoInicial,
+                fechaDerivacion: fechaIngreso,
+                decreto: "",
+                egreso: "",
+                observacion: "",
+                historial: [
+                    { fecha: "01/12/2026", oficina: "Oficina de Ingresos", detalle: detalleHistorial }
+                ]
+            });
+
+            const siguienteId = !isNaN(Number(iddoc)) ? Number(iddoc) + 1 : iddoc;
+            document.getElementById("form-ingresos").reset();
+            document.getElementById("ing-iddoc").value = siguienteId;
+            document.getElementById("ing-fecha-emision").value = "2026-11-30";
+            document.getElementById("ing-fecha-ingreso").value = "2026-12-01";
+
+            renderAll();
+            alert(enviarDirectoAdq
+                ? `Documento ID ${iddoc} ingresado y traspasado directamente a Adquisiciones.`
+                : `Documento ID ${iddoc} guardado en Oficina de Ingresos.`);
+        }
+
+        document.getElementById("form-ingresos").addEventListener("submit", (e) => {
+            e.preventDefault();
+            crearRegistroIngreso(true);
+        });
+
+        function guardarSoloEnBandeja() {
+            crearRegistroIngreso(false);
+        }
+
+        function avanzarAAdquisiciones(id) {
+            const f = facturas.find(x => x.id === id);
+            if (!f) return;
+            f.estado = "EN_ADQUISICIONES";
+            f.historial.push({
+                fecha: "01/12/2026",
+                oficina: "Oficina de Ingresos",
+                detalle: "Egreso y traspaso hacia Departamento de Adquisiciones"
+            });
+            renderAll();
+        }
+
+        function derivarLoteAdq() {
+            let count = 0;
+            facturas.forEach(f => {
+                if (f.estado === "EN_INGRESOS") {
+                    f.estado = "EN_ADQUISICIONES";
+                    f.historial.push({
+                        fecha: "01/12/2026",
+                        oficina: "Oficina de Ingresos",
+                        detalle: "Traspaso en lote hacia Departamento de Adquisiciones"
+                    });
+                    count++;
+                }
+            });
+            renderAll();
+            alert(count ? `Se traspasaron ${count} documento(s) en lote a Adquisiciones.` : "No hay documentos pendientes en Oficina de Ingresos.");
+        }
+
+        // =====================================================================
+        // MODALES ADQUISICIONES Y FINANZAS
+        // =====================================================================
+        function closeAllModals() {
+            document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.add("hidden"));
+        }
+
+        function abrirModalAdq(id) {
+            const f = facturas.find(x => x.id === id);
+            if (!f) return;
+            document.getElementById("adq-doc-id").value = f.id;
+            document.getElementById("adq-doc-resumen").textContent = `ID ${f.iddoc} — ${f.proveedor} (${f.folio} • ${formatCLP(f.valor)})`;
+            document.getElementById("adq-oc").value = f.oc;
+            document.getElementById("adq-licitacion").value = f.licitacion;
+            document.getElementById("adq-recepcion").value = f.certRecepcion;
+            document.getElementById("adq-memo").value = f.memo;
+            document.getElementById("modal-adquisiciones").classList.remove("hidden");
+        }
+
+        document.getElementById("form-modal-adq").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const id = Number(document.getElementById("adq-doc-id").value);
+            const f = facturas.find(x => x.id === id);
+            if (!f) return;
+
+            f.oc = document.getElementById("adq-oc").value.trim();
+            f.licitacion = document.getElementById("adq-licitacion").value.trim();
+            f.certRecepcion = document.getElementById("adq-recepcion").value.trim();
+            f.memo = document.getElementById("adq-memo").value.trim();
+            f.observacion = "";
+
+            const dest = document.getElementById("adq-destino").value;
+            if (dest === "FINANZAS") {
+                f.estado = "EN_PAGO_FINANZAS";
+                f.unidadVB = "V°B° Completo";
+                f.fechaDerivacion = "2026-12-01";
+                f.historial.push({
+                    fecha: "01/12/2026",
+                    oficina: "Adquisiciones",
+                    detalle: `Expediente completo (O/C ${f.oc}, Cert. ${f.certRecepcion}) derivado a Finanzas para pago`
+                });
+            } else {
+                f.estado = "EN_FIRMA_EXTERNA";
+                f.unidadVB = `${dest} (Enviado 01/12)`;
+                f.historial.push({
+                    fecha: "01/12/2026",
+                    oficina: "Adquisiciones",
+                    detalle: `Enviado a firma/recepción conforme en unidad: ${dest}`
+                });
+            }
+            closeAllModals();
+            renderAll();
+        });
+
+        function abrirModalDevolver(id) {
+            const f = facturas.find(x => x.id === id);
+            if (!f) return;
+            document.getElementById("dev-doc-id").value = f.id;
+            document.getElementById("dev-doc-resumen").textContent = `ID ${f.iddoc} — ${f.proveedor} (${f.folio})`;
+            document.getElementById("dev-observacion").value = document.getElementById("dev-motivo-select").value;
+            document.getElementById("modal-devolucion").classList.remove("hidden");
+        }
+
+        function actualizarMotivoDev(val) {
+            document.getElementById("dev-observacion").value = (val !== "Otro") ? val : "";
+        }
+
+        document.getElementById("form-modal-devolver").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const id = Number(document.getElementById("dev-doc-id").value);
+            const f = facturas.find(x => x.id === id);
+            if (!f) return;
+
+            const obs = document.getElementById("dev-observacion").value.trim();
+            f.estado = "DEVUELTO";
+            f.observacion = obs;
+            f.historial.push({
+                fecha: "01/12/2026",
+                oficina: "Finanzas y Pagos",
+                detalle: `DEVUELTO A ADQUISICIONES: ${obs}`
+            });
+            closeAllModals();
+            renderAll();
+        });
+
+        function abrirModalPago(id) {
+            const f = facturas.find(x => x.id === id);
+            if (!f) return;
+            document.getElementById("pago-doc-id").value = f.id;
+            document.getElementById("pago-doc-resumen").textContent = `ID ${f.iddoc} — ${f.proveedor} • ${formatCLP(f.valor)}`;
+            document.getElementById("modal-pago").classList.remove("hidden");
+        }
+
+        document.getElementById("form-modal-pago").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const id = Number(document.getElementById("pago-doc-id").value);
+            const f = facturas.find(x => x.id === id);
+            if (!f) return;
+
+            f.decreto = document.getElementById("pago-decreto").value.trim();
+            f.egreso = document.getElementById("pago-egreso").value.trim();
+            f.estado = "PAGADO";
+            f.historial.push({
+                fecha: "01/12/2026",
+                oficina: "Finanzas y Pagos",
+                detalle: `PAGADO — Decreto N° ${f.decreto} / Egreso N° ${f.egreso} (Reloj detenido)`
+            });
+            closeAllModals();
+            renderAll();
+        });
+
+        // Inicializar al abrir
+        renderAll();
+    </script>
+</body>
+</html>
