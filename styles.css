@@ -1,8 +1,3 @@
-/* ==========================================================================
-   ESTILOS PERSONALIZADOS — PORTAL GESTIÓN DE FACTURAS MUNI TOMÉ
-   Complemento a Tailwind CSS (Paleta Institucional Tomé)
-   ========================================================================== */
-
 :root {
     --tome-navy: #07226B;
     --tome-blue: #0A2E8A;
@@ -11,7 +6,6 @@
     --tome-bg: #F4F7FB;
 }
 
-/* Líneas curvas decorativas en cabecera (inspiradas en web oficial Tomé) */
 .portal-arc-1 {
     position: absolute;
     top: -90px;
@@ -34,10 +28,9 @@
     pointer-events: none;
 }
 
-/* Indicador vertical naranja a la izquierda de títulos de sección */
 .section-heading {
     position: relative;
-    padding-left: 0.75rem;
+    padding-left: 0.85rem;
 }
 
 .section-heading::before {
@@ -51,24 +44,23 @@
     border-radius: 2px;
 }
 
-/* Botones de navegación tipo píldora en cabecera */
 .nav-pill {
-    color: #E2E8F0;
-    background-color: transparent;
+    color: #F1F5F9;
+    background-color: rgba(255, 255, 255, 0.12);
+    cursor: pointer;
 }
 
 .nav-pill:hover {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.24);
     color: #FFFFFF;
 }
 
 .nav-pill.active {
-    background-color: #FFFFFF;
-    color: var(--tome-navy);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    background-color: #FFFFFF !important;
+    color: var(--tome-navy) !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
 }
 
-/* Animación suave al cambiar de vista */
 .app-view {
     animation: fadeInView 0.2s ease-out;
 }
@@ -82,23 +74,4 @@
         opacity: 1;
         transform: translateY(0);
     }
-}
-
-/* Scrollbar limpio para tablas anchas */
-::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
-}
-
-::-webkit-scrollbar-track {
-    background: #E2E8F0;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #94A3B8;
-    border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: var(--tome-blue);
 }
